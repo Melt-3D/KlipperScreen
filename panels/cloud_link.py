@@ -26,6 +26,18 @@ SPINNER_RE = re.compile(r"Scanning the local network")
 TOKEN_RE = re.compile(r"^\s*auth_token\s*[:=]", re.M)
 
 
+def is_installed():
+    return os.path.exists(OBICO_CFG) and os.path.exists(os.path.join(OBICO_DIR, "scripts", "link.sh"))
+
+
+def is_linked():
+    try:
+        with open(OBICO_CFG) as f:
+            return bool(TOKEN_RE.search(f.read()))
+    except OSError:
+        return False
+
+
 class Panel(ScreenPanel):
     def __init__(self, screen, title):
         title = title or "Cloud Link"
@@ -85,16 +97,9 @@ class Panel(ScreenPanel):
     def _running(self):
         return self.proc is not None and self.proc.poll() is None
 
-    def _is_linked(self):
-        try:
-            with open(OBICO_CFG) as f:
-                return bool(TOKEN_RE.search(f.read()))
-        except OSError:
-            return False
-
     def _refresh_buttons(self):
         running = self._running()
-        linked = self._is_linked()
+        linked = is_linked()
         self.start_btn.set_sensitive(self.online and not running and not linked)
         self.stop_btn.set_sensitive(running)
         self.unlink_btn.set_sensitive(not running and linked)
@@ -156,7 +161,7 @@ class Panel(ScreenPanel):
         return False
 
     def _idle_status(self):
-        if self._is_linked():
+        if is_linked():
             self._set_status(_("This printer is linked. Use Unlink to reset it."))
             self._set_code("LINKED", color="#2ecc71")
         else:
@@ -166,7 +171,7 @@ class Panel(ScreenPanel):
     # linking
 
     def start_link(self, widget=None):
-        if self._running() or not self.online or self._is_linked():
+        if self._running() or not self.online or is_linked():
             return
         script = os.path.join(OBICO_DIR, "scripts", "link.sh")
         if not os.path.exists(script) or not os.path.exists(OBICO_CFG):
@@ -255,7 +260,7 @@ class Panel(ScreenPanel):
             )
 
     def _poll_linked(self):
-        if self._is_linked():
+        if is_linked():
             self._on_linked()
             return False
         return True

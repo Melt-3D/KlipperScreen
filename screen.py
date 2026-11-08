@@ -69,6 +69,7 @@ class KlipperScreen(Gtk.ApplicationWindow):
         self.panels = {}
         self.panels_reinit = []
         self._cur_panels = []
+        self.cloud_link_checked = False
 
         self.server_info = None
         self.files = None
@@ -919,6 +920,24 @@ class KlipperScreen(Gtk.ApplicationWindow):
         self.files.refresh_files()
         self.show_panel("main_menu", remove_all=True, items=self._config.get_menu_items("__main"))
         self.check_active_commands()
+        self.check_cloud_link()
+
+    def check_cloud_link(self):
+        # Only once per KlipperScreen start
+        if self.cloud_link_checked:
+            return
+        self.cloud_link_checked = True
+        if not self._config.get_main_config().getboolean("cloud_link_on_start", fallback=True):
+            return
+        if {"bed_level", "zcalibrate"} & set(self._cur_panels):
+            return
+        try:
+            from panels.cloud_link import is_installed, is_linked
+            if is_installed() and not is_linked():
+                logging.info("Printer is not linked to the cloud, opening Cloud Link")
+                self.show_panel("cloud_link", _("Cloud Link"))
+        except Exception as e:
+            logging.exception(f"Cloud link check failed: {e}")
 
     def state_startup(self):
         self.printer_initializing(_("Klipper is attempting to start"))

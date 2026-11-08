@@ -201,6 +201,7 @@ class KlipperScreenConfig:
                     "show_heater_power",
                     "show_scroll_steppers",
                     "auto_open_extrude",
+                    "cloud_link_on_start",
                     "start_locked",
                     "keyboard_navigation",
                     "enable_addons",
@@ -489,6 +490,15 @@ class KlipperScreenConfig:
                     "type": "binary",
                     "value": "True",
                     "callback": screen.reload_panels,
+                }
+            },
+            {
+                "cloud_link_on_start": {
+                    "section": "main",
+                    "name": _("Open Cloud Link On Start"),
+                    "type": "binary",
+                    "tooltip": _("Open Cloud Link at startup if the printer is not linked"),
+                    "value": "True",
                 }
             },
             {
